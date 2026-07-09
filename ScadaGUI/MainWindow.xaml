@@ -1,0 +1,110 @@
+<Window x:Class="ScadaGUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ScadaGUI"
+        xmlns:loc="clr-namespace:ScadaGUI.Localization"
+        mc:Ignorable="d"
+        Title="{loc:Loc Key=AppTitle}" Height="650" Width="1150"
+        WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" BorderBrush="#CCC" BorderThickness="0,0,0,1" Padding="0,0,0,8" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="RemoveButton" Content="{loc:Loc Key=Remove}" Width="90" Margin="0,0,6,0"
+                        ToolTip="{loc:Loc Key=TooltipRemove}" Click="RemoveButton_Click"/>
+                <Button x:Name="ReportButton" Content="{loc:Loc Key=Report}" Width="90" Margin="0,0,24,0"
+                        ToolTip="{loc:Loc Key=TooltipReport}" Click="ReportButton_Click"/>
+
+                <TextBlock Text="{loc:Loc Key=Language}" VerticalAlignment="Center" Margin="0,0,4,0"
+                           ToolTip="{loc:Loc Key=TooltipLanguage}"/>
+                <ComboBox x:Name="LanguageCombo" Width="110" Margin="0,0,20,0"
+                          SelectionChanged="LanguageCombo_SelectionChanged" ToolTip="{loc:Loc Key=TooltipLanguage}"/>
+
+                <TextBlock Text="{loc:Loc Key=TimeZone}" VerticalAlignment="Center" Margin="0,0,4,0"
+                           ToolTip="{loc:Loc Key=TooltipTimeZone}"/>
+                <ComboBox x:Name="TimeZoneCombo" Width="220" Margin="0,0,20,0"
+                          DisplayMemberPath="DisplayName" SelectionChanged="TimeZoneCombo_SelectionChanged"
+                          ToolTip="{loc:Loc Key=TooltipTimeZone}"/>
+
+                <TextBlock Text="{loc:Loc Key=DateFormat}" VerticalAlignment="Center" Margin="0,0,4,0"
+                           ToolTip="{loc:Loc Key=TooltipDateFormat}"/>
+                <ComboBox x:Name="DateFormatCombo" Width="170"
+                          SelectionChanged="DateFormatCombo_SelectionChanged" ToolTip="{loc:Loc Key=TooltipDateFormat}"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="1.4*"/>
+            </Grid.ColumnDefinitions>
+
+            <DataGrid x:Name="TagsGrid" Grid.Column="0" AutoGenerateColumns="False"
+                      CanUserAddRows="False" IsReadOnly="True" SelectionMode="Single"
+                      SelectionUnit="FullRow" HeadersVisibility="Column">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="Background" Value="{Binding RowBackground}"/>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{loc:Loc Key=ColName}" Binding="{Binding Name}" Width="120"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=ColType}" Binding="{Binding TypeDisplay}" Width="55"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=ColDescription}" Binding="{Binding Description}" Width="180"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=ColIOAddress}" Binding="{Binding IOAddress}" Width="90"/>
+                    <DataGridTextColumn Header="{loc:Loc Key=ColCurrentValue}" Binding="{Binding CurrentValueDisplay}" Width="130"/>
+                    <DataGridTemplateColumn Header="{loc:Loc Key=ColScan}" Width="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding ScanEnabled, Mode=OneWay}"
+                                          IsEnabled="{Binding IsInputTag}"
+                                          HorizontalAlignment="Center"
+                                          Click="ScanCheckBox_Click"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="{loc:Loc Key=ColActions}" Width="220">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="{loc:Loc Key=Alarms}" Margin="2" Padding="6,1"
+                                            Visibility="{Binding IsAI, Converter={StaticResource BoolToVis}}"
+                                            ToolTip="{loc:Loc Key=TooltipAlarms}" Click="AlarmsButton_Click"/>
+                                    <Button Content="{loc:Loc Key=Write}" Margin="2" Padding="6,1"
+                                            Visibility="{Binding IsOutputTag, Converter={StaticResource BoolToVis}}"
+                                            ToolTip="{loc:Loc Key=TooltipWrite}" Click="WriteButton_Click"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="#DDD"/>
+
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Key=RecentEvents}" FontWeight="Bold" Margin="4,0,0,6"/>
+                <ListBox x:Name="EventsListBox" DisplayMemberPath="DisplayText" FontFamily="Consolas" FontSize="11"/>
+            </DockPanel>
+        </Grid>
+
+        <Button x:Name="AddTagButton" Content="{loc:Loc Key=Add}" Grid.Row="2" HorizontalAlignment="Left"
+                VerticalAlignment="Bottom" Height="30" Width="150" Margin="15"
+                ToolTip="{loc:Loc Key=TooltipAdd}" Click="AddTagButton_Click"/>
+    </Grid>
+
+</Window>

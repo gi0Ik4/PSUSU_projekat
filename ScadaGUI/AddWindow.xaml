@@ -1,0 +1,86 @@
+<Window x:Class="ScadaGUI.AddWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:ScadaGUI.Localization"
+        Title="{loc:Loc Key=AddWindowTitle}" Height="560" Width="420"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16">
+
+        <TextBlock Text="{loc:Loc Key=SelectType}" FontWeight="Bold" Margin="0,0,0,4"/>
+        <ComboBox x:Name="TypeCombo" Margin="0,0,0,14" SelectionChanged="TypeCombo_SelectionChanged">
+            <ComboBoxItem Content="AI"/>
+            <ComboBoxItem Content="AO"/>
+            <ComboBoxItem Content="DI"/>
+            <ComboBoxItem Content="DO"/>
+            <ComboBoxItem Content="Alarm"/>
+        </ComboBox>
+
+        <StackPanel x:Name="CommonPanel">
+            <TextBlock Text="{loc:Loc Key=Name}"/>
+            <TextBox x:Name="NameBox" Margin="0,0,0,8"/>
+
+            <TextBlock Text="{loc:Loc Key=Description}"/>
+            <TextBox x:Name="DescriptionBox" Margin="0,0,0,8"/>
+
+            <TextBlock Text="{loc:Loc Key=IOAddress}"/>
+            <TextBox x:Name="IOAddressBox" Margin="0,0,0,8"/>
+        </StackPanel>
+
+        <StackPanel x:Name="InputPanel">
+            <TextBlock Text="{loc:Loc Key=ScanTime}"/>
+            <TextBox x:Name="ScanTimeBox" Margin="0,0,0,8" Text="1"/>
+
+            <CheckBox x:Name="ScanEnabledBox" Content="{loc:Loc Key=ScanEnabled}" Margin="0,0,0,8" IsChecked="True"/>
+        </StackPanel>
+
+        <StackPanel x:Name="AnalogPanel">
+            <TextBlock Text="{loc:Loc Key=LowLimit}"/>
+            <TextBox x:Name="LowLimitBox" Margin="0,0,0,8" Text="0"/>
+
+            <TextBlock Text="{loc:Loc Key=HighLimit}"/>
+            <TextBox x:Name="HighLimitBox" Margin="0,0,0,8" Text="100"/>
+
+            <TextBlock Text="{loc:Loc Key=Units}"/>
+            <TextBox x:Name="UnitsBox" Margin="0,0,0,8"/>
+        </StackPanel>
+
+        <StackPanel x:Name="OutputPanel">
+            <TextBlock Text="{loc:Loc Key=InitialValue}"/>
+            <TextBox x:Name="InitialValueBox" Margin="0,0,0,8" Text="0"/>
+        </StackPanel>
+
+        <StackPanel x:Name="AiOnlyPanel">
+            <TextBlock Text="{loc:Loc Key=Deadband}"/>
+            <TextBox x:Name="DeadbandBox" Margin="0,0,0,8" Text="0"/>
+
+            <TextBlock Text="{loc:Loc Key=Hysteresis}"/>
+            <TextBox x:Name="HysteresisBox" Margin="0,0,0,8" Text="0"/>
+        </StackPanel>
+
+        <StackPanel x:Name="AlarmPanel">
+            <TextBlock Text="{loc:Loc Key=AlarmTag}"/>
+            <ComboBox x:Name="AlarmTagCombo" Margin="0,0,0,8"/>
+
+            <TextBlock Text="{loc:Loc Key=LimitValue}"/>
+            <TextBox x:Name="AlarmLimitBox" Margin="0,0,0,8"/>
+
+            <TextBlock Text="{loc:Loc Key=Direction}"/>
+            <ComboBox x:Name="AlarmDirectionCombo" Margin="0,0,0,8">
+                <ComboBoxItem Content="{loc:Loc Key=Above}"/>
+                <ComboBoxItem Content="{loc:Loc Key=Below}"/>
+            </ComboBox>
+
+            <TextBlock Text="{loc:Loc Key=Message}"/>
+            <TextBox x:Name="AlarmMessageBox" Margin="0,0,0,8"/>
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorText" Foreground="Red" TextWrapping="Wrap" Margin="0,6,0,8"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="{loc:Loc Key=Save}" Width="80" Margin="0,0,8,0" Click="SaveButton_Click"/>
+            <Button Content="{loc:Loc Key=Cancel}" Width="80" Click="CancelButton_Click"/>
+        </StackPanel>
+    </StackPanel>
+    </ScrollViewer>
+</Window>
