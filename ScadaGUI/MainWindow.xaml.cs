@@ -322,5 +322,84 @@ namespace ScadaGUI
 
             DataConcentrator.Logging.Logger.Log("Shutdown", "Aplikacija zatvorena.");
         }
+
+        private void ExportConfiguration_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog
+                {
+                    Filter = "JSON files (*.json)|*.json",
+                    FileName = "scada_configuration.json"
+                };
+
+                if (saveFileDialog.ShowDialog() == true)
+                {
+                    ConfigurationExportImportService.ExportConfiguration(saveFileDialog.FileName);
+
+                    AddEvent("EXPORT CONFIGURATION: " + saveFileDialog.FileName);
+
+                    MessageBox.Show(
+                        "Konfiguracija je uspešno eksportovana.",
+                        "Export configuration",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Greška prilikom eksportovanja konfiguracije:\n" + ex.Message,
+                    "Export error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        private void ImportConfiguration_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                OpenFileDialog openFileDialog = new OpenFileDialog
+                {
+                    Filter = "JSON files (*.json)|*.json"
+                };
+
+                if (openFileDialog.ShowDialog() == true)
+                {
+                    MessageBoxResult result = MessageBox.Show(
+                        "Import konfiguracije će obrisati trenutnu konfiguraciju tagova i alarma. Da li želiš da nastaviš?",
+                        "Import configuration",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning);
+
+                    if (result != MessageBoxResult.Yes)
+                        return;
+
+                    ConfigurationExportImportService.ImportConfiguration(openFileDialog.FileName);
+
+                    LoadTagsFromDatabase();
+                    WireInputTags();
+                    AddEvent("IMPORT CONFIGURATION: " + openFileDialog.FileName);
+
+                    MessageBox.Show(
+                        "Konfiguracija je uspešno importovana.",
+                        "Import configuration",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Greška prilikom importovanja konfiguracije:\n" + ex.Message,
+                    "Import error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+
     }
 }

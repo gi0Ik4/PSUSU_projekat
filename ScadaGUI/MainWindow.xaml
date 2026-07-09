@@ -105,6 +105,15 @@
         <Button x:Name="AddTagButton" Content="{loc:Loc Key=Add}" Grid.Row="2" HorizontalAlignment="Left"
                 VerticalAlignment="Bottom" Height="30" Width="150" Margin="15"
                 ToolTip="{loc:Loc Key=TooltipAdd}" Click="AddTagButton_Click"/>
+        <Button Content="Export configuration"
+        Width="150"
+        Margin="5"
+        Click="ExportConfiguration_Click"/>
+
+        <Button Content="Import configuration"
+        Width="150"
+        Margin="5"
+        Click="ImportConfiguration_Click"/>
     </Grid>
 
 </Window>

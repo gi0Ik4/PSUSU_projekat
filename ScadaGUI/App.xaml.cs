@@ -1,5 +1,8 @@
+using System;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 using DataConcentrator;
 using DataConcentrator.Logging;
 
@@ -12,14 +15,94 @@ namespace ScadaGUI
     {
         protected override void OnStartup(StartupEventArgs e)
         {
-            base.OnStartup(e);
+            // Register global exception handlers as early as possible so we can catch errors during window creation
+            RegisterGlobalExceptionHandlers();
 
-            if (!ContextClass.Instance.Tags.Any())
+            try
             {
-                SeedDemoData();
-            }
+                base.OnStartup(e);
 
-            Logger.Log("Startup", "Aplikacija pokrenuta.");
+                try
+                {
+                    if (!ContextClass.Instance.Tags.Any())
+                    {
+                        SeedDemoData();
+                    }
+
+                    Logger.Log("Startup", "Aplikacija pokrenuta.");
+                }
+                catch (Exception ex)
+                {
+                    try { MessageBox.Show("Error during startup initialization:\n" + ex.Message, "Startup error", MessageBoxButton.OK, MessageBoxImage.Error); } catch { }
+                    try { Logger.Log("StartupError", ex.ToString()); } catch { }
+                }
+
+                // Create the main window manually so any exceptions in its XAML/ctor are caught here
+                try
+                {
+                    var main = new MainWindow();
+                    this.MainWindow = main;
+                    main.Show();
+                }
+                catch (Exception ex)
+                {
+                    try { Logger.Log("MainWindowCreateError", ex.ToString()); } catch { }
+                    try { MessageBox.Show("Error creating main window:\n" + ex.Message + "\n\nSee system.log for details.", "Startup error", MessageBoxButton.OK, MessageBoxImage.Error); } catch { }
+                    // If main window cannot be created, shut down the app to avoid black screen
+                    try { Shutdown(); } catch { }
+                }
+            }
+            catch (Exception ex)
+            {
+                try { Logger.Log("StartupFatalError", ex.ToString()); } catch { }
+                try { MessageBox.Show("Fatal startup error:\n" + ex.Message, "Startup error", MessageBoxButton.OK, MessageBoxImage.Error); } catch { }
+                try { Shutdown(); } catch { }
+            }
+        }
+
+        private void RegisterGlobalExceptionHandlers()
+        {
+            // UI thread exceptions
+            this.DispatcherUnhandledException += (sender, args) =>
+            {
+                try { Logger.Log("UnhandledException", args.Exception.ToString()); } catch { }
+                try
+                {
+                    MessageBox.Show("Unhandled UI exception:\n" + args.Exception.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                catch { }
+                args.Handled = true;
+            };
+
+            // Non-UI thread exceptions
+            AppDomain.CurrentDomain.UnhandledException += (sender, args) =>
+            {
+                var ex = args.ExceptionObject as Exception;
+                try { if (ex != null) Logger.Log("UnhandledExceptionDomain", ex.ToString()); } catch { }
+                try
+                {
+                    Application.Current?.Dispatcher?.BeginInvoke(new Action(() =>
+                    {
+                        try { MessageBox.Show("Unhandled domain exception:\n" + (ex?.Message ?? args.ToString()), "Error", MessageBoxButton.OK, MessageBoxImage.Error); } catch { }
+                    }));
+                }
+                catch { }
+            };
+
+            // Unobserved task exceptions
+            TaskScheduler.UnobservedTaskException += (sender, args) =>
+            {
+                args.SetObserved();
+                try { Logger.Log("UnobservedTaskException", args.Exception.ToString()); } catch { }
+                try
+                {
+                    Application.Current?.Dispatcher?.BeginInvoke(new Action(() =>
+                    {
+                        try { MessageBox.Show("Unobserved task exception:\n" + args.Exception.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); } catch { }
+                    }));
+                }
+                catch { }
+            };
         }
 
         /// <summary>
