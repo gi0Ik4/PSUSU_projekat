@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ================================================================
+         SVETLA (LIGHT) TEMA
+         Sve boje aplikacije se definisu SAMO ovde i u DarkTheme.xaml.
+         Kontrole ih koriste preko {DynamicResource ...}, pa se pri zameni
+         recnika u App.Resources.MergedDictionaries ceo UI automatski
+         prefarba - bez restarta aplikacije.
+         VAZNO: kljucevi u LightTheme.xaml i DarkTheme.xaml moraju biti isti.
+         ================================================================ -->
+
+    <!-- Osnovne povrsine -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="PanelBackgroundBrush"  Color="#F5F5F5"/>
+    <SolidColorBrush x:Key="ForegroundBrush"       Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="BorderBrushColor"      Color="#CCCCCC"/>
+    <SolidColorBrush x:Key="SplitterBrush"         Color="#DDDDDD"/>
+
+    <!-- Kontrole (dugmad, textbox, combobox) -->
+    <SolidColorBrush x:Key="ControlBackgroundBrush"          Color="#FAFAFA"/>
+    <SolidColorBrush x:Key="ControlBorderBrush"              Color="#ADADAD"/>
+    <SolidColorBrush x:Key="ControlHoverBackgroundBrush"     Color="#E5F1FB"/>
+    <SolidColorBrush x:Key="ControlPressedBackgroundBrush"   Color="#CCE4F7"/>
+    <SolidColorBrush x:Key="ControlDisabledBackgroundBrush"  Color="#F0F0F0"/>
+    <SolidColorBrush x:Key="ControlDisabledForegroundBrush"  Color="#A0A0A0"/>
+
+    <!-- DataGrid / ListBox -->
+    <SolidColorBrush x:Key="GridBackgroundBrush"          Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="GridHeaderBackgroundBrush"    Color="#EFEFEF"/>
+    <SolidColorBrush x:Key="GridLineBrush"                Color="#DDDDDD"/>
+    <SolidColorBrush x:Key="GridSelectionBrush"           Color="#CCE4F7"/>
+    <SolidColorBrush x:Key="GridSelectionForegroundBrush" Color="#1E1E1E"/>
+
+    <!-- Boje redova po stanju alarma (koristi MainWindow.UpdateRowColor) -->
+    <SolidColorBrush x:Key="AlarmActiveRowBrush"       Color="#FF8A80"/>
+    <SolidColorBrush x:Key="AlarmAcknowledgedRowBrush" Color="#FFF59D"/>
+
+    <!-- Tekst greske -->
+    <SolidColorBrush x:Key="ErrorForegroundBrush" Color="#D32F2F"/>
+
+</ResourceDictionary>

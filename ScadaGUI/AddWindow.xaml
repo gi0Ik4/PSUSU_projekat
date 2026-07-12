@@ -3,7 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:ScadaGUI.Localization"
         Title="{loc:Loc Key=AddWindowTitle}" Height="560" Width="420"
-        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource ForegroundBrush}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="16">
 
@@ -75,7 +77,7 @@
             <TextBox x:Name="AlarmMessageBox" Margin="0,0,0,8"/>
         </StackPanel>
 
-        <TextBlock x:Name="ErrorText" Foreground="Red" TextWrapping="Wrap" Margin="0,6,0,8"/>
+        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource ErrorForegroundBrush}" TextWrapping="Wrap" Margin="0,6,0,8"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="{loc:Loc Key=Save}" Width="80" Margin="0,0,8,0" Click="SaveButton_Click"/>

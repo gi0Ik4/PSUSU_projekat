@@ -3,7 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:ScadaGUI.Localization"
         Title="{loc:Loc Key=Alarms}" Height="420" Width="560"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource ForegroundBrush}">
     <Window.Resources>
         <loc:EnumLocConverter x:Key="EnumLoc"/>
     </Window.Resources>

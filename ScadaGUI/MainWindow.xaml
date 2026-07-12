@@ -8,7 +8,9 @@
         mc:Ignorable="d"
         Title="{loc:Loc Key=AppTitle}" Height="650" Width="1150"
         WindowStartupLocation="CenterScreen"
-        Closing="Window_Closing">
+        Closing="Window_Closing"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource ForegroundBrush}">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
@@ -21,31 +23,69 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" BorderBrush="#CCC" BorderThickness="0,0,0,1" Padding="0,0,0,8" Margin="0,0,0,8">
-            <StackPanel Orientation="Horizontal">
-                <Button x:Name="RemoveButton" Content="{loc:Loc Key=Remove}" Width="90" Margin="0,0,6,0"
-                        ToolTip="{loc:Loc Key=TooltipRemove}" Click="RemoveButton_Click"/>
-                <Button x:Name="ReportButton" Content="{loc:Loc Key=Report}" Width="90" Margin="0,0,24,0"
-                        ToolTip="{loc:Loc Key=TooltipReport}" Click="ReportButton_Click"/>
+        <!-- ================= GORNJA TRAKA ================= -->
+        <!-- Zamotana u ScrollViewer jer je sada dosta kontrola u jednom redu. -->
+        <Border Grid.Row="0" BorderBrush="{DynamicResource BorderBrushColor}"
+                BorderThickness="0,0,0,1" Padding="0,0,0,8" Margin="0,0,0,8">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="RemoveButton" Content="{loc:Loc Key=Remove}" Width="90" Margin="0,0,6,0"
+                            ToolTip="{loc:Loc Key=TooltipRemove}" Click="RemoveButton_Click"/>
+                    <Button x:Name="ReportButton" Content="{loc:Loc Key=Report}" Width="90" Margin="0,0,24,0"
+                            ToolTip="{loc:Loc Key=TooltipReport}" Click="ReportButton_Click"/>
 
-                <TextBlock Text="{loc:Loc Key=Language}" VerticalAlignment="Center" Margin="0,0,4,0"
-                           ToolTip="{loc:Loc Key=TooltipLanguage}"/>
-                <ComboBox x:Name="LanguageCombo" Width="110" Margin="0,0,20,0"
-                          SelectionChanged="LanguageCombo_SelectionChanged" ToolTip="{loc:Loc Key=TooltipLanguage}"/>
+                    <TextBlock Text="{loc:Loc Key=Language}" VerticalAlignment="Center" Margin="0,0,4,0"
+                               ToolTip="{loc:Loc Key=TooltipLanguage}"/>
+                    <ComboBox x:Name="LanguageCombo" Width="110" Margin="0,0,20,0"
+                              SelectionChanged="LanguageCombo_SelectionChanged" ToolTip="{loc:Loc Key=TooltipLanguage}"/>
 
-                <TextBlock Text="{loc:Loc Key=TimeZone}" VerticalAlignment="Center" Margin="0,0,4,0"
-                           ToolTip="{loc:Loc Key=TooltipTimeZone}"/>
-                <ComboBox x:Name="TimeZoneCombo" Width="220" Margin="0,0,20,0"
-                          DisplayMemberPath="DisplayName" SelectionChanged="TimeZoneCombo_SelectionChanged"
-                          ToolTip="{loc:Loc Key=TooltipTimeZone}"/>
+                    <TextBlock Text="{loc:Loc Key=TimeZone}" VerticalAlignment="Center" Margin="0,0,4,0"
+                               ToolTip="{loc:Loc Key=TooltipTimeZone}"/>
+                    <ComboBox x:Name="TimeZoneCombo" Width="200" Margin="0,0,20,0"
+                              DisplayMemberPath="DisplayName" SelectionChanged="TimeZoneCombo_SelectionChanged"
+                              ToolTip="{loc:Loc Key=TooltipTimeZone}"/>
 
-                <TextBlock Text="{loc:Loc Key=DateFormat}" VerticalAlignment="Center" Margin="0,0,4,0"
-                           ToolTip="{loc:Loc Key=TooltipDateFormat}"/>
-                <ComboBox x:Name="DateFormatCombo" Width="170"
-                          SelectionChanged="DateFormatCombo_SelectionChanged" ToolTip="{loc:Loc Key=TooltipDateFormat}"/>
-            </StackPanel>
+                    <TextBlock Text="{loc:Loc Key=DateFormat}" VerticalAlignment="Center" Margin="0,0,4,0"
+                               ToolTip="{loc:Loc Key=TooltipDateFormat}"/>
+                    <ComboBox x:Name="DateFormatCombo" Width="150" Margin="0,0,24,0"
+                              SelectionChanged="DateFormatCombo_SelectionChanged" ToolTip="{loc:Loc Key=TooltipDateFormat}"/>
+
+                    <!-- ====== MOJ DEO: TEMA I ZVUK ====== -->
+
+                    <!-- Vertikalni separator -->
+                    <Border Width="1" Margin="0,2,16,2" Background="{DynamicResource BorderBrushColor}"/>
+
+                    <!-- Tamna tema: bind ide direktno na singleton ThemeManager.IsDarkTheme (TwoWay),
+                         pa nije ni potreban Click handler - setter sam primenjuje temu. -->
+                    <TextBlock Text="{loc:Loc Key=Theme}" VerticalAlignment="Center" Margin="0,0,4,0"
+                               ToolTip="{loc:Loc Key=TooltipTheme}"/>
+                    <ComboBox x:Name="ThemeCombo" Width="110" Margin="0,0,16,0"
+                              SelectionChanged="ThemeCombo_SelectionChanged"
+                              ToolTip="{loc:Loc Key=TooltipTheme}"/>
+
+                    <!-- Zvuk uklj/isklj -->
+                    <CheckBox x:Name="SoundCheckBox" Content="{loc:Loc Key=Sound}"
+                              VerticalAlignment="Center" Margin="0,0,10,0"
+                              ToolTip="{loc:Loc Key=TooltipSound}"
+                              Click="SoundCheckBox_Click"/>
+
+                    <!-- Jacina zvuka -->
+                    <TextBlock Text="{loc:Loc Key=Volume}" VerticalAlignment="Center" Margin="0,0,4,0"
+                               ToolTip="{loc:Loc Key=TooltipVolume}"/>
+                    <Slider x:Name="VolumeSlider" Width="90" Minimum="0" Maximum="1"
+                            VerticalAlignment="Center" Margin="0,0,4,0"
+                            IsSnapToTickEnabled="True" TickFrequency="0.05"
+                            ToolTip="{loc:Loc Key=TooltipVolume}"
+                            ValueChanged="VolumeSlider_ValueChanged"/>
+
+                    <!-- Test dugme: pusti alarmni zvuk da korisnik cuje kako zvuci -->
+                    <Button x:Name="TestSoundButton" Content="{loc:Loc Key=TestSound}" Margin="6,0,0,0"
+                            ToolTip="{loc:Loc Key=TooltipTestSound}" Click="TestSoundButton_Click"/>
+                </StackPanel>
+            </ScrollViewer>
         </Border>
 
+        <!-- ================= CENTRALNI DEO ================= -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*"/>
@@ -57,7 +97,7 @@
                       CanUserAddRows="False" IsReadOnly="True" SelectionMode="Single"
                       SelectionUnit="FullRow" HeadersVisibility="Column">
                 <DataGrid.RowStyle>
-                    <Style TargetType="DataGridRow">
+                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
                         <Setter Property="Background" Value="{Binding RowBackground}"/>
                     </Style>
                 </DataGrid.RowStyle>
@@ -94,7 +134,7 @@
                 </DataGrid.Columns>
             </DataGrid>
 
-            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="#DDD"/>
+            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch"/>
 
             <DockPanel Grid.Column="2">
                 <TextBlock DockPanel.Dock="Top" Text="{loc:Loc Key=RecentEvents}" FontWeight="Bold" Margin="4,0,0,6"/>
@@ -102,18 +142,22 @@
             </DockPanel>
         </Grid>
 
-        <Button x:Name="AddTagButton" Content="{loc:Loc Key=Add}" Grid.Row="2" HorizontalAlignment="Left"
-                VerticalAlignment="Bottom" Height="30" Width="150" Margin="15"
-                ToolTip="{loc:Loc Key=TooltipAdd}" Click="AddTagButton_Click"/>
-        <Button Content="Export configuration"
-        Width="150"
-        Margin="5"
-        Click="ExportConfiguration_Click"/>
+        <!-- ================= DONJA TRAKA ================= -->
+        <!-- NAPOMENA: Export/Import dugmad su ranije bila BEZ Grid.Row, pa su padala
+             u red 0 i preklapala gornju traku. Sada su uredno u donjoj traci. -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="15,8,15,8">
+            <Button x:Name="AddTagButton" Content="{loc:Loc Key=Add}"
+                    Height="30" Width="150" Margin="0,0,20,0"
+                    ToolTip="{loc:Loc Key=TooltipAdd}" Click="AddTagButton_Click"/>
 
-        <Button Content="Import configuration"
-        Width="150"
-        Margin="5"
-        Click="ImportConfiguration_Click"/>
+            <Button x:Name="ExportButton" Content="{loc:Loc Key=ExportConfig}"
+                    Height="30" Width="160" Margin="0,0,8,0"
+                    ToolTip="{loc:Loc Key=TooltipExportConfig}" Click="ExportConfiguration_Click"/>
+
+            <Button x:Name="ImportButton" Content="{loc:Loc Key=ImportConfig}"
+                    Height="30" Width="160"
+                    ToolTip="{loc:Loc Key=TooltipImportConfig}" Click="ImportConfiguration_Click"/>
+        </StackPanel>
     </Grid>
 
 </Window>

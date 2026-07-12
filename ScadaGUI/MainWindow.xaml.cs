@@ -10,6 +10,8 @@ using DataConcentrator;
 using Microsoft.Win32;
 using ScadaGUI.Localization;
 using ScadaGUI.Settings;
+using ScadaGUI.Sound;
+using ScadaGUI.Theming;
 using ScadaGUI.ViewModels;
 
 namespace ScadaGUI
@@ -22,9 +24,12 @@ namespace ScadaGUI
         private readonly ObservableCollection<TagRowViewModel> _tagViewModels = new ObservableCollection<TagRowViewModel>();
         private readonly ObservableCollection<EventLogEntry> _events = new ObservableCollection<EventLogEntry>();
 
-        private static readonly Brush ActiveAlarmBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0x8A, 0x80));
-        private static readonly Brush AcknowledgedAlarmBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xF5, 0x9D));
-        private static readonly Brush NormalBrush = Brushes.Transparent;
+        /// <summary>
+        /// Spreci da SelectionChanged/Click handleri odrade nesto dok jos
+        /// popunjavamo combo box-eve u konstruktoru (inace bi npr. ThemeCombo
+        /// okinuo promenu teme pre nego sto je prozor uopste prikazan).
+        /// </summary>
+        private bool _isInitializing = true;
 
         public MainWindow()
         {
@@ -36,8 +41,16 @@ namespace ScadaGUI
             InitLanguageCombo();
             InitTimeZoneCombo();
             InitDateFormatCombo();
+            InitThemeCombo();
+            InitSoundControls();
 
             AppSettings.Instance.SettingsChanged += (s, e) => RefreshAllTimestamps();
+
+            // Kada se tema promeni, boje redova (crvena/zuta) moraju da se preracunaju,
+            // jer se za svaku temu koriste drugaciji tonovi.
+            ThemeManager.Instance.ThemeChanged += (s, e) => RefreshAllRowColors();
+
+            _isInitializing = false;
 
             LoadTagsFromDatabase();
             WireInputTags();
@@ -88,6 +101,102 @@ namespace ScadaGUI
             DateFormatCombo.SelectedIndex = 0;
         }
 
+        // ================= MOJ DEO: TEMA =================
+
+        private void InitThemeCombo()
+        {
+            ThemeCombo.Items.Add(new System.Windows.Controls.ComboBoxItem
+            {
+                Content = LocalizationManager.Instance.Translate("ThemeLight"),
+                Tag = AppTheme.Light
+            });
+            ThemeCombo.Items.Add(new System.Windows.Controls.ComboBoxItem
+            {
+                Content = LocalizationManager.Instance.Translate("ThemeDark"),
+                Tag = AppTheme.Dark
+            });
+
+            ThemeCombo.SelectedIndex = ThemeManager.Instance.CurrentTheme == AppTheme.Dark ? 1 : 0;
+
+            // Kada se promeni jezik, natpisi "Svetla/Tamna" moraju da se prevedu.
+            LocalizationManager.Instance.PropertyChanged += (s, e) => RefreshThemeComboLabels();
+        }
+
+        private void RefreshThemeComboLabels()
+        {
+            bool prev = _isInitializing;
+            _isInitializing = true;   // ne diraj temu dok samo menjamo natpise
+
+            int selected = ThemeCombo.SelectedIndex;
+
+            ((System.Windows.Controls.ComboBoxItem)ThemeCombo.Items[0]).Content =
+                LocalizationManager.Instance.Translate("ThemeLight");
+            ((System.Windows.Controls.ComboBoxItem)ThemeCombo.Items[1]).Content =
+                LocalizationManager.Instance.Translate("ThemeDark");
+
+            ThemeCombo.SelectedIndex = selected;
+
+            _isInitializing = prev;
+        }
+
+        private void ThemeCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (_isInitializing) return;
+
+            var item = ThemeCombo.SelectedItem as System.Windows.Controls.ComboBoxItem;
+            if (item != null && item.Tag is AppTheme)
+            {
+                // Setter u ThemeManager-u sam menja recnik boja -> ceo UI se prefarba.
+                ThemeManager.Instance.CurrentTheme = (AppTheme)item.Tag;
+
+                AddEvent("THEME: " + LocalizationManager.Instance.Translate(
+                    ThemeManager.Instance.CurrentTheme == AppTheme.Dark ? "ThemeDark" : "ThemeLight"));
+            }
+        }
+
+        // ================= MOJ DEO: ZVUK =================
+
+        private void InitSoundControls()
+        {
+            SoundCheckBox.IsChecked = SoundManager.Instance.IsSoundEnabled;
+            VolumeSlider.Value = SoundManager.Instance.Volume;
+            VolumeSlider.IsEnabled = SoundManager.Instance.IsSoundEnabled;
+        }
+
+        private void SoundCheckBox_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isInitializing) return;
+
+            bool enabled = SoundCheckBox.IsChecked == true;
+
+            SoundManager.Instance.IsSoundEnabled = enabled;
+            VolumeSlider.IsEnabled = enabled;
+
+            AddEvent("SOUND: " + LocalizationManager.Instance.Translate(enabled ? "On" : "Off"));
+
+            // Mala potvrda da je zvuk ponovo ukljucen.
+            if (enabled) SoundManager.Instance.Play(SoundType.Success);
+        }
+
+        private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_isInitializing) return;
+            SoundManager.Instance.Volume = e.NewValue;
+        }
+
+        private void TestSoundButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (SoundManager.Instance.IsMuted)
+            {
+                MessageBox.Show(LocalizationManager.Instance.Translate("SoundIsMuted"));
+                return;
+            }
+
+            SoundManager.Instance.Play(SoundType.Alarm);
+        }
+
+        // ================= TAGOVI / TABELA =================
+
         private void LoadTagsFromDatabase()
         {
             _tagViewModels.Clear();
@@ -106,12 +215,23 @@ namespace ScadaGUI
             }
         }
 
+        /// <summary>
+        /// Boje redova se NE hardkoduju vise (ranije su bile fiksne #FF8A80 / #FFF59D).
+        /// Sada se citaju iz aktivnog recnika teme, pa u dark temi dobijamo tamnije
+        /// tonove crvene/zute na kojima je svetao tekst i dalje citljiv.
+        /// </summary>
+        private static Brush GetThemeBrush(string key)
+        {
+            var brush = Application.Current.TryFindResource(key) as Brush;
+            return brush ?? Brushes.Transparent;
+        }
+
         private void UpdateRowColor(TagRowViewModel vm)
         {
             var ai = vm.Model as AnalogInput;
             if (ai == null)
             {
-                vm.RowBackground = NormalBrush;
+                vm.RowBackground = Brushes.Transparent;
                 return;
             }
 
@@ -122,11 +242,18 @@ namespace ScadaGUI
             }
 
             if (alarms.Any(a => a.State == AlarmState.Active))
-                vm.RowBackground = ActiveAlarmBrush;
+                vm.RowBackground = GetThemeBrush("AlarmActiveRowBrush");
             else if (alarms.Any(a => a.State == AlarmState.Acknowledged))
-                vm.RowBackground = AcknowledgedAlarmBrush;
+                vm.RowBackground = GetThemeBrush("AlarmAcknowledgedRowBrush");
             else
-                vm.RowBackground = NormalBrush;
+                vm.RowBackground = Brushes.Transparent;
+        }
+
+        /// <summary>Poziva se posle promene teme - da alarmni redovi dobiju boje nove teme.</summary>
+        private void RefreshAllRowColors()
+        {
+            foreach (var vm in _tagViewModels)
+                UpdateRowColor(vm);
         }
 
         private void Tag_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -145,6 +272,13 @@ namespace ScadaGUI
             }));
         }
 
+        /// <summary>
+        /// Handler za AlarmActivated. Pazi: OVO SE POZIVA IZ POZADINSKE SKENIRAJUCE NITI
+        /// (AnalogInput.ScanLoop -> EvaluateAlarms), zato sve ide preko Dispatcher-a.
+        ///
+        /// SoundManager.Play() je i sam bezbedan za pozive iz druge niti, ali ga ovde
+        /// zovemo unutar BeginInvoke bloka - zajedno sa ostalim UI azuriranjima.
+        /// </summary>
         private static void OnAlarmActivated(string alarmMessage)
         {
             Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
@@ -156,6 +290,9 @@ namespace ScadaGUI
 
                 foreach (var vm in main._tagViewModels)
                     main.UpdateRowColor(vm);
+
+                // ---- MOJ DEO: zvucna signalizacija alarma ----
+                SoundManager.Instance.Play(SoundType.Alarm);
             }));
         }
 
@@ -200,6 +337,8 @@ namespace ScadaGUI
             {
                 LoadTagsFromDatabase();
                 WireInputTags();
+
+                SoundManager.Instance.Play(SoundType.Success);
             }
         }
 
@@ -208,6 +347,7 @@ namespace ScadaGUI
             var vm = TagsGrid.SelectedItem as TagRowViewModel;
             if (vm == null)
             {
+                SoundManager.Instance.Play(SoundType.Error);
                 MessageBox.Show(LocalizationManager.Instance.Translate("NoTagSelected"));
                 return;
             }
@@ -236,6 +376,8 @@ namespace ScadaGUI
 
             DataConcentrator.Logging.Logger.Log("RemoveTag", vm.Name);
             LoadTagsFromDatabase();
+
+            SoundManager.Instance.Play(SoundType.Success);
         }
 
         private void ReportButton_Click(object sender, RoutedEventArgs e)
@@ -243,6 +385,7 @@ namespace ScadaGUI
             var lines = ReportGenerator.Generate();
             if (lines.Count == 0)
             {
+                SoundManager.Instance.Play(SoundType.Error);
                 MessageBox.Show(LocalizationManager.Instance.Translate("ReportEmptyNoData"));
                 return;
             }
@@ -257,6 +400,8 @@ namespace ScadaGUI
             {
                 File.WriteAllLines(dialog.FileName, lines);
                 DataConcentrator.Logging.Logger.Log("Report", dialog.FileName);
+
+                SoundManager.Instance.Play(SoundType.Success);
                 MessageBox.Show(LocalizationManager.Instance.Translate("ReportGenerated"));
             }
         }
@@ -323,6 +468,9 @@ namespace ScadaGUI
             DataConcentrator.Logging.Logger.Log("Shutdown", "Aplikacija zatvorena.");
         }
 
+        // ================= EXPORT / IMPORT (Lazarov deo) =================
+        // Nije menjana logika - samo su dodati zvucni signali i lokalizovane poruke.
+
         private void ExportConfiguration_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -339,18 +487,22 @@ namespace ScadaGUI
 
                     AddEvent("EXPORT CONFIGURATION: " + saveFileDialog.FileName);
 
+                    SoundManager.Instance.Play(SoundType.Success);
+
                     MessageBox.Show(
-                        "Konfiguracija je uspešno eksportovana.",
-                        "Export configuration",
+                        LocalizationManager.Instance.Translate("ExportSuccess"),
+                        LocalizationManager.Instance.Translate("ExportConfig"),
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
+                SoundManager.Instance.Play(SoundType.Error);
+
                 MessageBox.Show(
-                    "Greška prilikom eksportovanja konfiguracije:\n" + ex.Message,
-                    "Export error",
+                    LocalizationManager.Instance.Translate("ExportError") + "\n" + ex.Message,
+                    LocalizationManager.Instance.Translate("ExportConfig"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -368,8 +520,8 @@ namespace ScadaGUI
                 if (openFileDialog.ShowDialog() == true)
                 {
                     MessageBoxResult result = MessageBox.Show(
-                        "Import konfiguracije će obrisati trenutnu konfiguraciju tagova i alarma. Da li želiš da nastaviš?",
-                        "Import configuration",
+                        LocalizationManager.Instance.Translate("ConfirmImport"),
+                        LocalizationManager.Instance.Translate("ImportConfig"),
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Warning);
 
@@ -382,24 +534,25 @@ namespace ScadaGUI
                     WireInputTags();
                     AddEvent("IMPORT CONFIGURATION: " + openFileDialog.FileName);
 
+                    SoundManager.Instance.Play(SoundType.Success);
+
                     MessageBox.Show(
-                        "Konfiguracija je uspešno importovana.",
-                        "Import configuration",
+                        LocalizationManager.Instance.Translate("ImportSuccess"),
+                        LocalizationManager.Instance.Translate("ImportConfig"),
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
-
                 }
             }
             catch (Exception ex)
             {
+                SoundManager.Instance.Play(SoundType.Error);
+
                 MessageBox.Show(
-                    "Greška prilikom importovanja konfiguracije:\n" + ex.Message,
-                    "Import error",
+                    LocalizationManager.Instance.Translate("ImportError") + "\n" + ex.Message,
+                    LocalizationManager.Instance.Translate("ImportConfig"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
         }
-
-
     }
 }

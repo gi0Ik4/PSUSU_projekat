@@ -123,6 +123,43 @@ namespace ScadaGUI.Localization
             ["TooltipWrite"] = Tuple.Create("Upisuje vrednost u izlaznu velicinu", "Writes a value to the output tag"),
             ["TooltipAlarms"] = Tuple.Create("Prikazuje alarme vezane za ovaj tag", "Shows alarms attached to this tag"),
             ["TooltipAcknowledge"] = Tuple.Create("Potvrdjuje aktivan alarm", "Acknowledges the active alarm"),
+
+            // ================= DODATO: TEMA I ZVUK =================
+
+            ["Theme"] = Tuple.Create("Tema", "Theme"),
+            ["ThemeLight"] = Tuple.Create("Svetla", "Light"),
+            ["ThemeDark"] = Tuple.Create("Tamna", "Dark"),
+
+            ["Sound"] = Tuple.Create("Zvuk", "Sound"),
+            ["Volume"] = Tuple.Create("Jacina", "Volume"),
+            ["TestSound"] = Tuple.Create("Test zvuka", "Test sound"),
+            ["SoundIsMuted"] = Tuple.Create("Zvuk je trenutno iskljucen.", "Sound is currently muted."),
+
+            ["TooltipTheme"] = Tuple.Create("Promena teme (svetla / tamna)", "Change the theme (light / dark)"),
+            ["TooltipSound"] = Tuple.Create("Ukljucuje/iskljucuje zvucnu signalizaciju alarma",
+                                            "Enables/disables audible alarm signalling"),
+            ["TooltipVolume"] = Tuple.Create("Jacina zvuka", "Sound volume"),
+            ["TooltipTestSound"] = Tuple.Create("Pusta probni alarmni zvuk", "Plays a test alarm sound"),
+
+            // ================= DODATO: EXPORT / IMPORT =================
+
+            ["ExportConfig"] = Tuple.Create("Izvoz konfiguracije", "Export configuration"),
+            ["ImportConfig"] = Tuple.Create("Uvoz konfiguracije", "Import configuration"),
+            ["TooltipExportConfig"] = Tuple.Create("Cuva tagove i alarme u JSON fajl",
+                                                   "Saves tags and alarms to a JSON file"),
+            ["TooltipImportConfig"] = Tuple.Create("Ucitava tagove i alarme iz JSON fajla",
+                                                   "Loads tags and alarms from a JSON file"),
+            ["ExportSuccess"] = Tuple.Create("Konfiguracija je uspesno izvezena.",
+                                             "Configuration exported successfully."),
+            ["ImportSuccess"] = Tuple.Create("Konfiguracija je uspesno uvezena.",
+                                             "Configuration imported successfully."),
+            ["ExportError"] = Tuple.Create("Greska prilikom izvoza konfiguracije:",
+                                           "Error while exporting the configuration:"),
+            ["ImportError"] = Tuple.Create("Greska prilikom uvoza konfiguracije:",
+                                           "Error while importing the configuration:"),
+            ["ConfirmImport"] = Tuple.Create(
+                "Uvoz konfiguracije ce obrisati trenutne tagove i alarme. Da li zelite da nastavite?",
+                "Importing a configuration will delete the current tags and alarms. Do you want to continue?"),
         };
     }
 }
