@@ -338,7 +338,7 @@ namespace ScadaGUI
                 LoadTagsFromDatabase();
                 WireInputTags();
 
-                SoundManager.Instance.Play(SoundType.Success);
+                
             }
         }
 

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using DataConcentrator;
 using ScadaGUI.Localization;
+using ScadaGUI.Sound;
 
 namespace ScadaGUI
 {
@@ -52,12 +53,14 @@ namespace ScadaGUI
             double value;
             if (!double.TryParse(ValueTextBox.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out value))
             {
+                SoundManager.Instance.Play(SoundType.Error);
                 ErrorText.Text = LocalizationManager.Instance.Translate("ErrorInvalidNumber");
                 return;
             }
 
             if (value < _analogOutput.LowLimit || value > _analogOutput.HighLimit)
             {
+                SoundManager.Instance.Play(SoundType.Error);
                 ErrorText.Text = LocalizationManager.Instance.Translate("ErrorOutOfRange");
                 return;
             }

@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using DataConcentrator;
 using DataConcentrator.Validation;
 using ScadaGUI.Localization;
+using ScadaGUI.Sound;
 
 namespace ScadaGUI
 {
@@ -187,6 +188,7 @@ namespace ScadaGUI
 
             DataConcentrator.Logging.Logger.Log("AddTag", name + " (" + type + ")");
 
+            SoundManager.Instance.Play(SoundType.Success);
             DialogResult = true;
             Close();
         }
@@ -227,6 +229,7 @@ namespace ScadaGUI
                 DataConcentrator.Logging.Logger.Log("AddAlarm", tagName + ": " + alarm.Direction + " " + limit);
             }
 
+            SoundManager.Instance.Play(SoundType.Success);
             DialogResult = true;
             Close();
         }
@@ -238,11 +241,13 @@ namespace ScadaGUI
 
         private void ShowError(string key)
         {
+            SoundManager.Instance.Play(SoundType.Error);      // <-- DODAJ
             ErrorText.Text = LocalizationManager.Instance.Translate(key);
         }
 
         private void ShowError(System.Collections.Generic.List<string> keys)
         {
+            SoundManager.Instance.Play(SoundType.Error);      // <-- DODAJ
             ErrorText.Text = string.Join(" ", keys.Select(k => LocalizationManager.Instance.Translate(k)));
         }
 
